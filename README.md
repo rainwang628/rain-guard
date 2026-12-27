@@ -27,7 +27,7 @@
 
 | 段 | 默认 | 说明 |
 |---|---|---|
-| `whitelist` | rain 顶层 7 项 | 与 `AGENTS.macos.md` 硬性禁令的清单保持一致 |
+| `whitelist` | rain 顶层 9 项 | 与 `AGENTS.macos.md` 硬性禁令的清单保持一致 |
 | `homeWhitelist` | home 顶层 11 项可见目录 | **已知基线，不是「要搬走」**：系统类、`jiaojiao` 照样登记，只是不告警。新增应用目录才报 |
 | `stagingDirs.dirs` | `~/rain/tmp/inbox` | 浏览器默认下载路径改到 `~/rain/tmp/inbox/`；`~/Downloads`／`~/Documents`／`~/Desktop` 全部移出巡检（三者均受 TCC 保护，需 FDA 才能读） |
 | `stagingDirs.graceHours` | `24` | 宽限期，刚下载的文件不报；设 `0` 则出现即报 |
@@ -80,7 +80,7 @@ python3 guard.py --weekly-preview --preview-date 2026-11-27  # 指定日期（�
 |---|---|
 | `guard.py` | 巡检脚本；`--dry-run` 只打印不推送，`--test-push` 发测试消息 |
 | `config.example.json` | 配置模板；首次部署时 `cp config.example.json config.json` 再按本机补基线 |
-| `com.rain.guard.plist` | launchd 定义（每日 17:30），已复制到 `~/Library/LaunchAgents/` |
+| `services/src-rain-guard/com.rain.guard.plist` | launchd 定义（每日 17:30）；只在部署根保存，已复制到 `~/Library/LaunchAgents/` |
 | `state.json` | 上次的异常集合，防重复打扰；也用于判断「已恢复」；`archiveHeads` 存归档项目 HEAD 基线，用来发现「归档出现新提交」 |
 | `week-state.json` | 每周汇总的按天累积数据（部署根运行时文件，不入库、部署排除；只留最近 14 天） |
 | `guard.log`、`launchd.*.log` | 日志 |

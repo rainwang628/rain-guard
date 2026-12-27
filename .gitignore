@@ -7,3 +7,9 @@ week-state.json
 __pycache__/
 *.pyc
 .DS_Store
+
+# 本机 launchd 定义只放部署根
+com.rain.guard.plist
+
+# 本地发布归档
+/release/

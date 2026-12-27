@@ -3,13 +3,12 @@
     "agents.md",
     "config",
     "docs",
+    "env",
     "hosts",
     "memory",
     "projs",
     "softs",
-    "teams",
-    "tmp",
-    "reports"
+    "tmp"
   ],
   "homeWhitelist": [
     "Applications",
