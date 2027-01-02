@@ -96,4 +96,8 @@
       "dsh-dev-plugins"
     ]
   }
+  ,"managedProjects": {
+    "enabled": true,
+    "ignore": []
+  }
 }

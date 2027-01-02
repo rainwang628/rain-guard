@@ -1,6 +1,6 @@
 # rain-guard
 
-下班前环境巡检。每日 17:30 由 launchd（`com.rain.guard`）跑一次，覆盖十一块：`~/rain` 顶层结构、home 顶层结构、暂存目录滞留、用户级 LaunchAgents 与第三方 LaunchDaemons、正式项目（`apps/`）git 同步状态、赛马项目（`racing/`）静默活跃度、本地补丁（`patches/`）长期未动复核、实验目录（`lab/`）可清理候选、第三方仓库（`upstream/`）长期无活动、归档（`archive/`）出现新提交、`~/rain/projs` 顶层未登记分类。有异常才推送：走统一推送网关的 `todo` 类，先到 iPhone 通知栏，1 分钟没处理再补一条微信；正常静默，同一组异常不重复推送。每周五 17:30 那次运行在末尾追加一条本周汇总（`info` 类，只到通知栏、不补微信；全绿也发）。
+下班前环境巡检。每日 17:30 由 launchd（`com.rain.guard`）跑一次，覆盖十二块：`~/rain` 顶层结构、home 顶层结构、暂存目录滞留、用户级 LaunchAgents 与第三方 LaunchDaemons、正式项目（`apps/`）git 同步状态、赛马项目（`racing/`）静默活跃度、本地补丁（`patches/`）长期未动复核、实验目录（`lab/`）可清理候选、第三方仓库（`upstream/`）长期无活动、归档（`archive/`）出现新提交、`~/rain/projs` 顶层未登记分类、项目纳管合规（索引/独立源码/受管迁移登记/stage 证据）。有异常才推送：走统一推送网关的 `todo` 类，先到 iPhone 通知栏，1 分钟没处理再补一条微信；正常静默，同一组异常不重复推送。每周五 17:30 那次运行在末尾追加一条本周汇总（`info` 类，只到通知栏、不补微信；全绿也发）。
 
 代码仓库：`https://github.com/rainwang628/rain-guard`（公开）。换机后先按本文件部署，首次运行会自动建立新的 state 基线。
 
@@ -39,6 +39,7 @@
 | `upstreamProjects` | `staleDays: 90`，`dir: ~/rain/projs/upstream` | 第三方仓库巡检；只报超期无活动，不查未提交改动、不查未推送/落后远端 |
 | `archiveProjects` | `dir: ~/rain/projs/archive` | 归档巡检；只报出现新提交（HEAD 记在 state 的 `archiveHeads`，首次只播种不报），未提交改动不查 |
 | `unregisteredProjects` | `registry` 为 10 个登记目录（含 `docs`、`dsh-dev-plugins`） | projs 顶层未登记分类检测；`registry` 可覆盖，`enabled: false` 停用 |
+| `managedProjects` | 默认覆盖 `apps/`、`patches/`、`services/`、`stage/`、部署器 `catalog/` 与 `projs/README.md` | 纳管合规检测：git 项目未入索引、部署根缺独立源码、未入受管迁移登记（部署器自身豁免）、缺 stage 验证证据（status 非 ok 或 dirty）；`ignore` 可豁免名单 |
 
 `homeWhitelist`、`stagingDirs` 不配就不查对应项。七段项目巡检默认启用（内建默认目录 `~/rain/projs/` 下的 `apps`、`racing`、`patches`、`lab`、`upstream`、`archive`，以及 projs 顶层登记集合），要停用需显式写 `enabled: false`。项目巡检忽略 `node_modules`、`.venv`、`dist` 等构建目录，只按源码文件的 mtime 算活跃度。
 

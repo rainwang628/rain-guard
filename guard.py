@@ -650,6 +650,75 @@ def check_unregistered_projects(block: dict) -> list[str]:
     return []
 
 
+# ---------- 检查十三：项目纳管合规 ----------
+
+def check_managed_projects(block: dict) -> list[str]:
+    """对照生产运行方案做纳管合规巡检：索引、独立源码、受管登记与 stage 证据。
+
+    判定口径（与 docs/conduct-publish.md、全项目生产运行最终方案对齐）：
+    - apps/、patches/ 下的 git 项目必须在 projs/README.md 项目索引中有链接条目；
+    - services/<名> 必须有同名的 apps/ 或 patches/ 独立源码目录；
+    - services/<名>（部署器自身除外）必须在部署器 catalog/ 有迁移登记；
+    - services/<名> 必须有 stage/<名>/DEPLOY.json 且 status=ok、非 dirty 的验证证据。
+    """
+    projs = Path(os.path.expanduser(
+        os.environ.get("RAIN_PROJS_DIR") or block.get("projsDir") or str(ROOT / "projs")))
+    ignore = set(block.get("ignore") or [])
+    if not projs.is_dir():
+        return [f"projs 根目录不存在：{projs}"]
+    services = projs / "services"
+    apps = projs / "apps"
+    patches = projs / "patches"
+    stage = projs / "stage"
+    catalog = services / "svc-rain-cicd" / "catalog"
+    readme = projs / "README.md"
+    try:
+        indexed = set(re.findall(r"\[([a-z0-9][a-z0-9.-]*)\]\(",
+                                 readme.read_text(encoding="utf8")))
+    except OSError as exc:
+        return [f"读取项目索引失败：{exc}"]
+
+    issues: list[str] = []
+    missing_catalog: list[str] = []
+    missing_stage: list[str] = []
+    try:
+        names = sorted(p.name for p in services.iterdir()
+                       if p.is_dir() and not p.name.startswith("."))
+    except OSError as exc:
+        return [f"扫描 services 失败：{exc}"]
+    for name in names:
+        if name in ignore:
+            continue
+        if not (apps / name).is_dir() and not (patches / name).is_dir():
+            issues.append(f"{name} 部署根缺独立源码（apps/ 或 patches/）")
+        if name != "svc-rain-cicd" and not (catalog / f"{name}.json").is_file():
+            missing_catalog.append(name)
+        try:
+            record = json.loads((stage / name / "DEPLOY.json").read_text(encoding="utf8"))
+        except (OSError, ValueError):
+            record = {}
+        if (record.get("status") != "ok"
+                or (record.get("source_git") or {}).get("dirty")):
+            missing_stage.append(name)
+    # apps/ 与 patches/ 的 git 项目必须有索引条目（已退役条目带链接也算登记）。
+    for base in (apps, patches):
+        try:
+            projects = sorted(p for p in base.iterdir()
+                              if p.is_dir() and not p.name.startswith("."))
+        except OSError:
+            continue
+        for project in projects:
+            if project.name in ignore or project.name in indexed:
+                continue
+            if is_git_repo(project):
+                issues.append(f"{project.name} 未入项目索引（projs/README.md）")
+    if missing_catalog:
+        issues.append("未入受管迁移登记：" + "、".join(missing_catalog))
+    if missing_stage:
+        issues.append("缺 stage 验证证据：" + "、".join(missing_stage))
+    return issues
+
+
 # ---------- 通知排版：只列异常、按紧急度排序，正常项折叠 ----------
 
 # 服务掉线最急，其次是目录基线，项目成熟度类靠后。
@@ -657,7 +726,7 @@ SECTION_RANK = (
     ("LaunchAgent", 0), ("LaunchDaemon", 0), ("launchd", 0),
     ("~/rain", 1), ("home 顶层", 1), ("暂存目录", 2),
     ("正式项目", 3), ("赛马项目", 4), ("本地补丁", 5),
-    ("lab", 6), ("upstream", 7), ("归档", 8), ("未登记", 9),
+    ("lab", 6), ("upstream", 7), ("归档", 8), ("未登记", 9), ("纳管", 4),
 )
 
 
@@ -762,6 +831,10 @@ def main() -> int:
     unregistered = config.get("unregisteredProjects") or {}
     if unregistered.get("enabled", True):
         sections.append(("未登记分类 projs/", check_unregistered_projects(unregistered)))
+
+    managed = config.get("managedProjects") or {}
+    if managed.get("enabled", True):
+        sections.append(("项目纳管 services/", check_managed_projects(managed)))
 
     issues = [line for _, block in sections for line in block]
     title = f"下班前巡检：{len(issues)} 项异常" if issues else "下班前巡检：全部正常"
