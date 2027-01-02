@@ -626,7 +626,7 @@ def check_archive_projects(block: dict,
 
 # ---------- 检查十一：projs 顶层未登记分类 ----------
 
-REGISTRY = {"apps", "racing", "patches", "services", "upstream", "lab", "archive", "agent-rules"}
+REGISTRY = {"apps", "racing", "patches", "services", "upstream", "lab", "archive", "agent-rules", "docs", "dsh-dev-plugins"}
 
 
 def check_unregistered_projects(block: dict) -> list[str]:

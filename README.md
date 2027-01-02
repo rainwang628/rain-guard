@@ -38,7 +38,7 @@
 | `labProjects` | `staleDays: 60`，`dir: ~/rain/projs/lab` | 实验目录巡检；只报长期未动的可清理候选；未提交改动不查，与 `patches/` 同口径 |
 | `upstreamProjects` | `staleDays: 90`，`dir: ~/rain/projs/upstream` | 第三方仓库巡检；只报超期无活动，不查未提交改动、不查未推送/落后远端 |
 | `archiveProjects` | `dir: ~/rain/projs/archive` | 归档巡检；只报出现新提交（HEAD 记在 state 的 `archiveHeads`，首次只播种不报），未提交改动不查 |
-| `unregisteredProjects` | `registry` 为 8 个登记目录 | projs 顶层未登记分类检测；`registry` 可覆盖，`enabled: false` 停用 |
+| `unregisteredProjects` | `registry` 为 10 个登记目录（含 `docs`、`dsh-dev-plugins`） | projs 顶层未登记分类检测；`registry` 可覆盖，`enabled: false` 停用 |
 
 `homeWhitelist`、`stagingDirs` 不配就不查对应项。七段项目巡检默认启用（内建默认目录 `~/rain/projs/` 下的 `apps`、`racing`、`patches`、`lab`、`upstream`、`archive`，以及 projs 顶层登记集合），要停用需显式写 `enabled: false`。项目巡检忽略 `node_modules`、`.venv`、`dist` 等构建目录，只按源码文件的 mtime 算活跃度。
 
